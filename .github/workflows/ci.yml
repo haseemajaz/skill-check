@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Run tests
+        run: node --test
+
+      - name: Valid fixtures must lint clean
+        run: node bin/skill-check.js test/fixtures/valid/
+
+  rule-registered:
+    # A new rule file that nobody registered is a silent no-op, and it is the
+    # single easiest mistake to make when contributing. Catch it in review.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Every rule file is registered and self-consistent
+        run: |
+          node -e "
+            const { readdirSync } = require('node:fs');
+            import('./src/rules/index.js').then(({ rules, rulesById }) => {
+              const files = readdirSync('src/rules')
+                .filter((f) => f.endsWith('.js') && f !== 'index.js')
+                .map((f) => f.replace(/\.js\$/, ''));
+
+              const missing = files.filter((f) => !rulesById.has(f));
+              if (missing.length) {
+                console.error('Rule files not registered in src/rules/index.js:', missing.join(', '));
+                process.exit(1);
+              }
+
+              for (const rule of rules) {
+                if (!['error', 'warning'].includes(rule.severity)) {
+                  console.error(\`Rule \${rule.id} has invalid severity: \${rule.severity}\`);
+                  process.exit(1);
+                }
+                if (typeof rule.check !== 'function') {
+                  console.error(\`Rule \${rule.id} has no check() function\`);
+                  process.exit(1);
+                }
+                if (!rule.docs) {
+                  console.error(\`Rule \${rule.id} is missing a docs line\`);
+                  process.exit(1);
+                }
+              }
+
+              console.log(\`\${rules.length} rules registered and valid.\`);
+            });
+          "

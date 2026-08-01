@@ -1,0 +1,36 @@
+{
+  "name": "skill-check",
+  "version": "0.1.0",
+  "description": "Lint and validate Claude Code SKILL.md files. Catches bad frontmatter, weak descriptions, and the mistakes that stop a skill from ever being invoked.",
+  "type": "module",
+  "bin": {
+    "skill-check": "./bin/skill-check.js"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint:self": "node bin/skill-check.js skills/"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "skills",
+    "linter",
+    "validator",
+    "agent-skills"
+  ],
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}

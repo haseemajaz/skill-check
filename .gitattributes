@@ -1,0 +1,8 @@
+# Normalize line endings to LF in the repository.
+# Without this, commits made on Windows land as CRLF and every Linux
+# contributor sees whole-file diffs on files they did not touch.
+* text=auto eol=lf
+
+# The CLI must stay LF or it will not run under a shebang on Unix.
+bin/skill-check.js text eol=lf
+*.sh text eol=lf
